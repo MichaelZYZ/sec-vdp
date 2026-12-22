@@ -1,0 +1,13 @@
+{
+  "phase": "done",
+  "msg": "平台反爬风控拦截了这次请求",
+  "diagnosis": {
+    "kind": "risk_control",
+    "reason": "平台反爬风控拦截了这次请求",
+    "advice": "抓到的是平台的拦截提示（不是项目页）。请在弹出的浏览器窗口里手动刷新或完成滑块验证，稍后再抓；连续触发时建议停几分钟重试。这属于平台侧限制，工具不会绕过风控。"
+  },
+  "candidates": [],
+  "snippet": "{\"status\":0,\"info\":\"\\u6362\\u4e2a\\u59ff\\u52bf\\uff0c\\u518d\\u6765\\u4e00\\u6b21\",\"data\":0}",
+  "bytes": 85,
+  "tabClicked": false
+}

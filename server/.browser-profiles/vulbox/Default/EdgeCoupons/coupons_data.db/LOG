@@ -1,0 +1,5 @@
+2026/12/07-00:36:49.021 86fc Creating DB F:\WorkBuddy\sec-vdp\server\.browser-profiles\vulbox\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/12/07-00:36:52.187 86fc Reusing MANIFEST F:\WorkBuddy\sec-vdp\server\.browser-profiles\vulbox\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/12/07-00:37:29.725 80e8 Level-0 table #5: started
+2026/12/07-00:37:29.841 80e8 Level-0 table #5: 683284 bytes OK
+2026/12/07-00:37:29.937 80e8 Delete type=0 #3

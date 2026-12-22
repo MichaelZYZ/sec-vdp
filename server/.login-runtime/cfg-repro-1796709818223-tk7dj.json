@@ -1,0 +1,231 @@
+{
+  "platform": "butian",
+  "targetUrl": "http://127.0.0.1:4173/",
+  "findingId": "F-E2E-SHOT",
+  "allowedHosts": [
+    "127.0.0.1",
+    "beian.miit.gov.cn",
+    "www.gsxt.gov.cn"
+  ],
+  "headless": false,
+  "mode": "real",
+  "shots": [
+    {
+      "seq": 1,
+      "category": "repro",
+      "label": "复现起点 · 打开目标页面",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "page",
+      "circleKeywords": [],
+      "problemNote": "【图 1 · 复现起点】本机 Edge 真实打开 http://127.0.0.1:4173/，画面为浏览器实际渲染，未做任何拼接或绘制。\n证据链 context 环节：目标 127.0.0.1，任务 BT-E2E01 演示项目。\n推导依据：证据链 request 提取到 http://127.0.0.1:4173/；证据链资产 127.0.0.1:4173；资产库 127.0.0.1:4173；任务目标 127.0.0.1。",
+      "shotTitle": "01-打开目标页面",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "goto",
+          "url": "http://127.0.0.1:4173/"
+        },
+        {
+          "action": "wait",
+          "ms": 1400
+        }
+      ]
+    },
+    {
+      "seq": 2,
+      "category": "repro",
+      "label": "漏洞复现 · F12 请求与响应（圈出问题点）",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "devtools",
+      "circleKeywords": [
+        "Request URL",
+        "请求网址",
+        "Status Code",
+        "状态代码",
+        "Remote Address",
+        "远程地址",
+        "Referrer Policy",
+        "常规",
+        "General"
+      ],
+      "problemNote": "【图 2 · 漏洞复现过程】本机 Edge 真实 F12 → Network 面板，选中本次会话真实产生的请求，展开「标头」。\n红圈处（常规区）为问题点：请求网址 http://127.0.0.1:4173/、状态代码、远程地址、Referrer Policy 均由本次真实请求产生，证明请求确实发往目标并收到响应。\n对应证据链 request 环节：GET http://127.0.0.1:4173/ HTTP/1.1。\n说明：报文为本次本机浏览器实测记录，不是模拟数据；图上除红圈外无任何系统添加的文字。",
+      "shotTitle": "02-F12请求常规区",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "goto",
+          "url": "http://127.0.0.1:4173/"
+        },
+        {
+          "action": "wait",
+          "ms": 1600
+        }
+      ]
+    },
+    {
+      "seq": 3,
+      "category": "repro",
+      "label": "漏洞复现 · 响应头缺失（圈出命中点）",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "devtools",
+      "circleKeywords": [
+        "响应标头",
+        "Response Headers",
+        "Content-Type",
+        "Cache-Control",
+        "Server",
+        "Date"
+      ],
+      "problemNote": "【图 3 · 漏洞复现过程 / 命中点】真实 F12 Headers 的「响应标头」区，红圈处为本次真实响应的头集合。\n问题：对应 CWE-693；检测规则 SEC-WEB-001；CVSS v3.1 4.3。命中位置：响应含预期标题。\n判定依据：l。\n复现方式：审核在本机浏览器打开同一 URL → F12 → Network → 选中该请求 → 标头，即可看到同一响应头集合。",
+      "shotTitle": "03-F12响应头命中点",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "goto",
+          "url": "http://127.0.0.1:4173/"
+        },
+        {
+          "action": "wait",
+          "ms": 1600
+        }
+      ]
+    },
+    {
+      "seq": 4,
+      "category": "repro",
+      "label": "复现步骤 1/3",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "page",
+      "circleKeywords": [],
+      "problemNote": "【图 4 · 复现步骤 1/3】本机浏览器真实执行后的画面。\n证据链复现要求原文：打开目标首页\n审核照做可复现；本图为重新打开目标后的首屏。",
+      "shotTitle": "04-复现步骤1",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "goto",
+          "url": "http://127.0.0.1:4173/"
+        },
+        {
+          "action": "wait",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "seq": 5,
+      "category": "repro",
+      "label": "复现步骤 2/3",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "page",
+      "circleKeywords": [],
+      "problemNote": "【图 5 · 复现步骤 2/3】本机浏览器真实执行后的画面。\n证据链复现要求原文：等待渲染\n审核照做可复现；本图为滚动到页面主体后的实际渲染。",
+      "shotTitle": "05-复现步骤2",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "scroll",
+          "y": 520
+        },
+        {
+          "action": "wait",
+          "ms": 900
+        }
+      ]
+    },
+    {
+      "seq": 6,
+      "category": "repro",
+      "label": "复现步骤 3/3",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "page",
+      "circleKeywords": [],
+      "problemNote": "【图 6 · 复现步骤 3/3】本机浏览器真实执行后的画面。\n证据链复现要求原文：截图\n审核照做可复现；本图为滚动到页面主体后的实际渲染。",
+      "shotTitle": "06-复现步骤3",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "scroll",
+          "y": 1040
+        },
+        {
+          "action": "wait",
+          "ms": 900
+        }
+      ]
+    },
+    {
+      "seq": 7,
+      "category": "attribution",
+      "label": "厂商归属证明 · 目标站主体信息",
+      "url": "http://127.0.0.1:4173/",
+      "capture": "page",
+      "circleKeywords": [
+        "演示",
+        "127.0.0.1",
+        "ICP备",
+        "备案",
+        "©",
+        "版权所有",
+        "Copyright",
+        "有限公司",
+        "科技有限公司"
+      ],
+      "problemNote": "【归属证明 1 · 目标站主体信息】本机浏览器真实打开 http://127.0.0.1:4173/ 并滚动到页脚。\n红圈处（若页面存在）为可证明域名归属的主体名称 / ICP 备案号 / 版权信息；厂商（任务）：演示。\n本图不代查、不伪造备案结果；若站点页脚未展示主体信息，请以归属证明 2 的官方查询为准。",
+      "shotTitle": "01-目标站归属信息",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "goto",
+          "url": "http://127.0.0.1:4173/"
+        },
+        {
+          "action": "scroll",
+          "y": 100000
+        },
+        {
+          "action": "wait",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "seq": 8,
+      "category": "attribution",
+      "label": "厂商归属证明 · 工信部备案查询入口",
+      "url": "https://beian.miit.gov.cn/",
+      "capture": "page",
+      "circleKeywords": [
+        "备案",
+        "ICP",
+        "工业和信息化部",
+        "域名信息备案",
+        "查询",
+        "127.0.0.1"
+      ],
+      "problemNote": "【归属证明 2 · 官方查询入口】本机浏览器真实打开工信部 ICP/IP 地址/域名信息备案管理系统 https://beian.miit.gov.cn/。\n红圈处为官方备案查询入口 / 站点身份，用于核验 127.0.0.1 的备案主体与 演示 的归属关系。\n系统不代替查询、不生成或伪造备案结果截图；备案主体以官方查询实际返回为准。\n其它官方入口：国家企业信用信息公示系统 https://www.gsxt.gov.cn ｜ 厂商官网「关于我们」。\n工商字段（全称 / 统一社会信用代码 / 行业 / 注册地）见报告包 03_本地核验_勿上传 内的工商资料，不需另行查询。",
+      "shotTitle": "02-工信部备案查询入口",
+      "allowedHosts": [],
+      "actions": [
+        {
+          "action": "goto",
+          "url": "https://beian.miit.gov.cn/"
+        },
+        {
+          "action": "wait",
+          "ms": 1800
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "findingId": "F-E2E-SHOT",
+    "title": "E2E 复现截图演示漏洞",
+    "targetUrl": "http://127.0.0.1:4173/",
+    "host": "127.0.0.1",
+    "chainId": "PROOF-E2E01",
+    "chainHash": "837ccdfd",
+    "vendor": "演示",
+    "platform": "butian",
+    "externalId": "BT-E2E01"
+  }
+}

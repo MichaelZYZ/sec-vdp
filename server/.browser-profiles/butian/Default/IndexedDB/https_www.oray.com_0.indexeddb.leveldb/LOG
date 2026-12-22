@@ -1,0 +1,7 @@
+2026/12/08-12:00:45.587 4d1c Reusing MANIFEST F:\WorkBuddy\sec-vdp\server\.browser-profiles\butian\Default\IndexedDB\https_www.oray.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/12/08-12:00:45.587 4d1c Recovering log #3
+2026/12/08-12:00:45.587 4d1c Reusing old log F:\WorkBuddy\sec-vdp\server\.browser-profiles\butian\Default\IndexedDB\https_www.oray.com_0.indexeddb.leveldb/000003.log 
+2026/12/08-12:00:46.086 1243c Level-0 table #5: started
+2026/12/08-12:00:46.129 1243c Level-0 table #5: 2067 bytes OK
+2026/12/08-12:00:46.230 1243c Delete type=0 #3
+2026/12/08-12:00:46.230 1243c Manual compaction at level-0 from '\x00\x02\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x03\x00\x00\x00' @ 0 : 0; will stop at (end)

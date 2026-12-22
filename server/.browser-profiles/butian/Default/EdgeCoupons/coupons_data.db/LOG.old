@@ -1,0 +1,6 @@
+2026/12/08-11:10:28.618 7154 Reusing MANIFEST F:\WorkBuddy\sec-vdp\server\.browser-profiles\butian\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/12/08-11:10:28.620 7154 Recovering log #13
+2026/12/08-11:10:28.621 7154 Reusing old log F:\WorkBuddy\sec-vdp\server\.browser-profiles\butian\Default\EdgeCoupons/coupons_data.db/000013.log 
+2026/12/08-11:10:28.861 6598 Level-0 table #17: started
+2026/12/08-11:10:28.949 6598 Level-0 table #17: 683467 bytes OK
+2026/12/08-11:10:29.040 6598 Delete type=0 #13

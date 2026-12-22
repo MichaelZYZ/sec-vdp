@@ -1,0 +1,28 @@
+{
+  "platform": "custom",
+  "targetUrl": "http://127.0.0.1:4173/",
+  "findingId": "",
+  "allowedHosts": [
+    "127.0.0.1"
+  ],
+  "headless": true,
+  "steps": [
+    {
+      "action": "goto",
+      "url": "http://127.0.0.1:4173/",
+      "settleMs": 900,
+      "fullPage": false,
+      "shot": true,
+      "shotTitle": "打开目标页面",
+      "note": "打开目标页面"
+    },
+    {
+      "action": "screenshot",
+      "settleMs": 900,
+      "fullPage": false,
+      "shot": true,
+      "shotTitle": "截取当前画面",
+      "note": "截取当前画面"
+    }
+  ]
+}

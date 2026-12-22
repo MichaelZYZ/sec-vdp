@@ -1,0 +1,223 @@
+{
+  "platform": "butian",
+  "targetUrl": "https://oray.com/",
+  "findingId": "F-TZYOU0",
+  "allowedHosts": [
+    "oray.com"
+  ],
+  "headless": true,
+  "mode": "evidence",
+  "views": [
+    {
+      "seq": 1,
+      "stepSeq": 1,
+      "type": "context",
+      "label": "检测上下文（作业 / 策略 / 资产 / 授权 / 时间）",
+      "requirement": "截图要求：截取浏览器地址栏 + 目标首页，地址栏须可见完整域名；若为命令行采集，截取终端窗口并包含主机名与命令。",
+      "rawText": "证据链编号：EXT-ORAYCOM / JOB-0004\n采集时间：2026-12-07T05:30:08.094Z\n检测策略：POL-001｜检测规则：SEC-WEB-001 响应头安全配置缺失检测\n目标资产：*.oray.com（oray.com）｜组织：BUTIAN·自动补全范围｜负责人：待指派\n授权工单：AUTH-EXT-BUTIAN｜授权范围：*.lixiang.com、*.chehejia.com、*.lixiangoa.com、EXT-LIXIANGCOM、EXT-CHEHEJIACOM、EXT-LIXIANGOACOM、*.qianxin.com、*.butian.net、*.lanxin.cn、*.netentsec.com、*.legendsec.com、EXT-QIANXINCOM、EXT-BUTIANNET、EXT-LANXINCN、EXT-NETENTSECCOM、EXT-LEGENDSECCOM、*.oray.com、EXT-ORAYCOM、*.meituan.com、*.meituan.net、*.dianping.com、*.neixin.cn、EXT-MEITUANCOM、EXT-MEITUANNET、EXT-DIANPINGCOM、EXT-NEIXINCN、*.sto.cn、EXT-STOCN、*.tongdun.cn、*.tongdun.net、*.tongdun.me、EXT-TONGDUNCN、EXT-TONGDUNNET、EXT-TONGDUNME\n证据来源：受控模拟引擎 / 授权测试范围（非公网真实探测）\n关联平台任务：BT-4357 上海贝锐信息科技股份有限公司 SRC",
+      "url": "https://oray.com/",
+      "shotTitle": "01-目标首页与地址栏",
+      "liveGoto": true,
+      "highlightLines": [
+        "Host: oray.com"
+      ],
+      "redact": false,
+      "standards": []
+    },
+    {
+      "seq": 2,
+      "stepSeq": 2,
+      "type": "request",
+      "label": "原始请求 / 采集命令",
+      "requirement": "截图要求：在 Burp Suite / 浏览器开发者工具中截取该请求的原始报文（含 Host、路径与参数），关键行高亮；Cookie / Token 等凭据须脱敏。",
+      "rawText": "GET / HTTP/1.1\nHost: oray.com\nAccept: text/html,application/xhtml+xml\nUser-Agent: SEC-VDP-Controlled/1.0 (authorized-scope)\nConnection: close\n",
+      "url": "https://oray.com/",
+      "shotTitle": "02-原始请求报文-F12视图",
+      "liveGoto": false,
+      "highlightLines": [
+        "GET / HTTP/1.1",
+        "Host: oray.com",
+        "Accept: text/html,application/xhtml+xml",
+        "User-Agent: SEC-VDP-Controlled/1.0 (authorized-scope)"
+      ],
+      "redact": true,
+      "standards": []
+    },
+    {
+      "seq": 3,
+      "stepSeq": 3,
+      "type": "response",
+      "label": "原始响应 / 采集输出",
+      "requirement": "截图要求：截取对应的原始响应报文，标出关键字段或与基线的差异行；凭据、个人信息、内网地址须脱敏。",
+      "rawText": "HTTP/1.1 200 OK\nServer: oray.com\nContent-Type: text/html; charset=utf-8\nContent-Length: 512\nCache-Control: no-cache\n\n<!doctype html><html><head><title>index</title></head><body>…</body></html>\n\n# 注意：响应头中不存在 X-Content-Type-Options",
+      "url": "https://oray.com/",
+      "shotTitle": "03-原始响应报文-差异标出",
+      "liveGoto": false,
+      "highlightLines": [
+        "HTTP/1.1 200 OK",
+        "# 注意：响应头中不存在 X-Content-Type-Options"
+      ],
+      "redact": true,
+      "standards": []
+    },
+    {
+      "seq": 4,
+      "stepSeq": 4,
+      "type": "hit",
+      "label": "命中点与期望值比对",
+      "requirement": "截图要求：截取能同时看到「期望值」与「实测值」的对比界面，圈出命中点；一图一命中，避免多问题混在一张图。",
+      "rawText": "命中位置：oray.com/ 的响应头集合\n期望：X-Content-Type-Options: nosniff\n实测：缺失\n判定：基线比对不通过，登记 CWE-693 命中",
+      "url": "https://oray.com/",
+      "shotTitle": "04-期望实测对比-命中点圈注",
+      "liveGoto": false,
+      "highlightLines": [
+        "命中位置：oray.com/ 的响应头集合",
+        "期望：X-Content-Type-Options: nosniff",
+        "实测：缺失",
+        "判定：基线比对不通过，登记 CWE-693 命中"
+      ],
+      "redact": false,
+      "expected": "X-Content-Type-Options: nosniff",
+      "observed": "缺失",
+      "hitPoint": "oray.com/ 的响应头集合",
+      "verdict": "基线比对不通过，登记 CWE-693 命中",
+      "standards": []
+    },
+    {
+      "seq": 5,
+      "stepSeq": 5,
+      "type": "criterion",
+      "label": "判定依据（公开标准）",
+      "requirement": "截图要求：截取公开标准原文页面（CWE / OWASP / CIS / FIRST CVSS），高亮相关条款，地址栏可见来源网址与标准编号。",
+      "rawText": "检测规则：SEC-WEB-001 响应头安全配置缺失检测\nCWE：CWE-693 Protection Mechanism Failure（保护机制失效） — https://cwe.mitre.org/data/definitions/693.html\n标准：OWASP Top 10 2021 · A05:2021 Security Misconfiguration（安全配置错误） — https://owasp.org/Top10/A05_2021-Security_Misconfiguration/\n标准：OWASP Secure Headers Project · X-Content-Type-Options 响应头基线 — https://owasp.org/www-project-secure-headers/\n标准：CWE-693 · Protection Mechanism Failure — https://cwe.mitre.org/data/definitions/693.html\nCVSS v3.1：CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N → 4.3\n判定逻辑：抓取目标根路径响应 → 解析响应头集合 → 与 OWASP Secure Headers 基线清单逐项比对 → 缺失项记 1 个命中\n期望：HTTP 响应头包含 `X-Content-Type-Options: nosniff`（及同源安全基线清单中的其它必需头）\n实测：响应头集合中缺少 `X-Content-Type-Options`，浏览器可依据内容嗅探改变 MIME 解释",
+      "url": "https://cwe.mitre.org/data/definitions/693.html",
+      "shotTitle": "05-公开标准原文-条款高亮",
+      "liveGoto": false,
+      "highlightLines": [
+        "CWE：CWE-693 Protection Mechanism Failure（保护机制失效） — https://cwe.mitre.org/data/definitions/693.html",
+        "标准：OWASP Top 10 2021 · A05:2021 Security Misconfiguration（安全配置错误） — https://owasp.org/Top10/A05_2021-Security_Misconfiguration/",
+        "标准：OWASP Secure Headers Project · X-Content-Type-Options 响应头基线 — https://owasp.org/www-project-secure-headers/",
+        "标准：CWE-693 · Protection Mechanism Failure — https://cwe.mitre.org/data/definitions/693.html",
+        "CVSS v3.1：CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N → 4.3",
+        "判定逻辑：抓取目标根路径响应 → 解析响应头集合 → 与 OWASP Secure Headers 基线清单逐项比对 → 缺失项记 1 个命中",
+        "期望：HTTP 响应头包含 `X-Content-Type-Options: nosniff`（及同源安全基线清单中的其它必需头）"
+      ],
+      "redact": false,
+      "standards": [
+        {
+          "name": "OWASP Top 10 2021",
+          "clause": "A05:2021 Security Misconfiguration（安全配置错误）",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        {
+          "name": "OWASP Secure Headers Project",
+          "clause": "X-Content-Type-Options 响应头基线",
+          "url": "https://owasp.org/www-project-secure-headers/"
+        },
+        {
+          "name": "CWE-693",
+          "clause": "Protection Mechanism Failure",
+          "url": "https://cwe.mitre.org/data/definitions/693.html"
+        }
+      ],
+      "cwe": {
+        "id": "CWE-693",
+        "name": "Protection Mechanism Failure（保护机制失效）",
+        "url": "https://cwe.mitre.org/data/definitions/693.html"
+      },
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+        "score": 4.3
+      },
+      "ruleId": "SEC-WEB-001"
+    },
+    {
+      "seq": 6,
+      "stepSeq": 6,
+      "type": "repro",
+      "label": "复现步骤（第 1/4 步）",
+      "requirement": "截图要求：按下方每一步操作逐步截取，每步一张、按复现顺序编号，每张含完整 URL 地址栏；确保审核照做能复现。",
+      "rawText": "1. 在授权范围内对 oray.com 发起一次根路径 GET 请求（见随包 poc.http）。\n2. 检查响应头集合，确认未出现 X-Content-Type-Options。\n3. 与 OWASP Secure Headers Project 基线清单比对，确认该项为必需响应头。\n4. 复测：添加 nosniff 后重新请求，响应头应出现该字段，问题关闭。",
+      "url": "https://oray.com/",
+      "shotTitle": "06-复现步骤1-of-4",
+      "liveGoto": true,
+      "highlightLines": [
+        "在授权范围内对 oray.com 发起一次根路径 GET 请求（见随包 poc.http）。"
+      ],
+      "redact": false,
+      "standards": [],
+      "reproIndex": 1,
+      "reproTotal": 4,
+      "reproText": "在授权范围内对 oray.com 发起一次根路径 GET 请求（见随包 poc.http）。"
+    },
+    {
+      "seq": 7,
+      "stepSeq": 6,
+      "type": "repro",
+      "label": "复现步骤（第 2/4 步）",
+      "requirement": "截图要求：按下方每一步操作逐步截取，每步一张、按复现顺序编号，每张含完整 URL 地址栏；确保审核照做能复现。",
+      "rawText": "1. 在授权范围内对 oray.com 发起一次根路径 GET 请求（见随包 poc.http）。\n2. 检查响应头集合，确认未出现 X-Content-Type-Options。\n3. 与 OWASP Secure Headers Project 基线清单比对，确认该项为必需响应头。\n4. 复测：添加 nosniff 后重新请求，响应头应出现该字段，问题关闭。",
+      "url": "https://oray.com/",
+      "shotTitle": "06-复现步骤2-of-4",
+      "liveGoto": false,
+      "highlightLines": [
+        "检查响应头集合，确认未出现 X-Content-Type-Options。"
+      ],
+      "redact": false,
+      "standards": [],
+      "reproIndex": 2,
+      "reproTotal": 4,
+      "reproText": "检查响应头集合，确认未出现 X-Content-Type-Options。"
+    },
+    {
+      "seq": 8,
+      "stepSeq": 6,
+      "type": "repro",
+      "label": "复现步骤（第 3/4 步）",
+      "requirement": "截图要求：按下方每一步操作逐步截取，每步一张、按复现顺序编号，每张含完整 URL 地址栏；确保审核照做能复现。",
+      "rawText": "1. 在授权范围内对 oray.com 发起一次根路径 GET 请求（见随包 poc.http）。\n2. 检查响应头集合，确认未出现 X-Content-Type-Options。\n3. 与 OWASP Secure Headers Project 基线清单比对，确认该项为必需响应头。\n4. 复测：添加 nosniff 后重新请求，响应头应出现该字段，问题关闭。",
+      "url": "https://oray.com/",
+      "shotTitle": "06-复现步骤3-of-4",
+      "liveGoto": false,
+      "highlightLines": [
+        "与 OWASP Secure Headers Project 基线清单比对，确认该项为必需响应头。"
+      ],
+      "redact": false,
+      "standards": [],
+      "reproIndex": 3,
+      "reproTotal": 4,
+      "reproText": "与 OWASP Secure Headers Project 基线清单比对，确认该项为必需响应头。"
+    },
+    {
+      "seq": 9,
+      "stepSeq": 6,
+      "type": "repro",
+      "label": "复现步骤（第 4/4 步）",
+      "requirement": "截图要求：按下方每一步操作逐步截取，每步一张、按复现顺序编号，每张含完整 URL 地址栏；确保审核照做能复现。",
+      "rawText": "1. 在授权范围内对 oray.com 发起一次根路径 GET 请求（见随包 poc.http）。\n2. 检查响应头集合，确认未出现 X-Content-Type-Options。\n3. 与 OWASP Secure Headers Project 基线清单比对，确认该项为必需响应头。\n4. 复测：添加 nosniff 后重新请求，响应头应出现该字段，问题关闭。",
+      "url": "https://oray.com/",
+      "shotTitle": "06-复现步骤4-of-4",
+      "liveGoto": false,
+      "highlightLines": [
+        "复测：添加 nosniff 后重新请求，响应头应出现该字段，问题关闭。"
+      ],
+      "redact": false,
+      "standards": [],
+      "reproIndex": 4,
+      "reproTotal": 4,
+      "reproText": "复测：添加 nosniff 后重新请求，响应头应出现该字段，问题关闭。"
+    }
+  ],
+  "meta": {
+    "findingId": "F-TZYOU0",
+    "title": "响应头缺失安全配置",
+    "targetUrl": "https://oray.com/",
+    "host": "oray.com",
+    "chainId": "PROOF-ee7ae8fc",
+    "chainHash": "ee7ae8fc",
+    "originNote": "本证据链由 SEC-VDP 受控模拟引擎在授权测试范围内生成，完整记录检测过程的输入与输出；它不是对公网真实目标的探测结果。对外提交前，须以本人真实复现的材料替换模拟证据。",
+    "capturedAt": "2026-12-07T05:30:08.094Z",
+    "platform": "butian",
+    "externalId": "BT-4357"
+  }
+}

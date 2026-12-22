@@ -1,0 +1,629 @@
+$(document).ready(function(){
+	var chatStatus = {
+		loginChat        :   1 ,//上线并且初始化,推送会话列表
+	    getChatMsg       :   2 ,//推送会话历史消息
+	    sendGroupMsg     :   3 ,//发送群聊消息,推送其它在线成员,离线成员该会话未读数+1
+	    loginOut         :   4 ,//下线
+	    poll             :	 5 ,
+	    chatImg          :   6
+	};
+	//userInfo ==>用户cookie
+	//=============================================================================================================
+	var chatIn = {
+		msg_detail : 0,
+		chat_sct : null,
+		msgObj : null,
+		getMsgTimer : null,
+		poll_stroag : null,
+		poll_num : 0,
+		scrolling : false,
+		wsever : "chat.vulbox.com",
+		chatInit : function(wsever){
+			//实例化websocket
+			try {
+                this.chat_sct = new ReconnectingWebSocket('wss://'+chatIn.wsever);
+                this.chat_sct.onopen = function(evt) {
+                    //console.log("Connected to WebSocket server.");
+                    chatIn.clientOnMsg();
+                    var userInfo = {data:chat_token,chatStatus:1};
+                    userInfo = JSON.stringify(userInfo);
+                    chatIn.chat_sct.send(userInfo);
+                };
+                this.chat_sct.onclose = function(evt) {
+                    //chatIn.polling = null ;
+                };
+                this.chat_sct.onerror = function(evt, e) {
+                    //alert("连接失败")
+                };
+            }catch (e) {
+				console.log(e)
+            }
+			/*setTimeout(function(){
+				//获取cookie
+				var acookie = document.cookie.split(";");
+				var arr_cook = [];
+				var obj = {};
+				for (var i=0;i<acookie.length;i++){
+					var nacookie = acookie[i].split("=");
+					obj[nacookie[0]]=nacookie[1]
+				}
+				var userInfo=JSON.stringify(obj);
+				console.log(userInfo)
+			},1000);*/
+		},
+		clientOnMsg : function(){
+			chatIn.chat_sct.onmessage = function(evt) {
+				//chatIn.msgObj = eval("(" + evt.data + ")");
+				//等于-1没有消息
+				var obj = JSON.parse(evt.data);
+				//console.log(evt.data);
+				chatIn.poll_stroag = obj.poll;
+				$(".quentin-chat").show();
+				if(obj.chatStatus==chatStatus.loginChat && obj.data != null){//获取返回的会话列表 登陆成功
+					var chatlist = obj.data;
+					chatIn.clientLoginChat(chatlist);
+					chatIn.polling();
+				}else if(obj.chatStatus == chatStatus.getChatMsg){//获取历史消息
+					chatIn.getHistoryMsg(obj)
+				}else if(obj.chatStatus == chatStatus.sendGroupMsg){//群聊
+					// 第二个参数是会话id 无论群聊私聊都有会话id
+					chatIn.chatNewMsg(obj,obj.data.chatId,obj.data.sendName);
+				}else if(obj.chatStatus == chatStatus.poll){
+					if(obj.data == -1){
+						/*没有数据更新*/
+					}else{
+						//有数据更新
+						var chatlist = obj.data;
+						$(".actions-list-group").empty();
+						$(".actions-list-project").empty();
+						$(".chat-logsr").empty();
+						$(".chat-logsr").removeAttr("chatid");
+						$(".send-msg").removeAttr("chatid");
+						$(".send-msg").attr("disabled","disabled")
+						chatIn.clientLoginChat(chatlist);
+					};
+				};
+			};
+		},
+		// 以下是业务逻辑=========================================================================
+		//初始化接收会话列表
+		clientLoginChat :function(chatlist){
+			var chatTeam_html = "";
+			var chatTask_html = "";
+			var unRead = 0;
+			for(var i = 0;i <chatlist.length;i++){
+				var chatlist_html = "";
+				unRead += chatlist[i].unread;
+				chatlist_html +='<li id = "'+chatlist[i].chatId+'" taskStatus = "'+chatlist[i].taskStatus+'"  endTime = "'+chatlist[i].endTime+'">'+
+									'<i class="friend-pic"><img src="'+chatlist[i].pic+'"/></i>'+
+									'<div class="friend-name">'+
+									'<p class="fast-develop">';
+				if(chatlist[i].chatType=="team"){
+					chatlist_html +='<span class="develop-name">'+chatlist[i].chatName+'</span>';
+				}else if(chatlist[i].chatType=="task"){
+					chatlist_html +='<span class="develop-name" taskName = "'+chatlist[i].chatName+'">第'+chatlist[i].id+'期</span>';
+				}
+
+				chatlist_html +='<span class="develop-detail">';
+				chatlist_html +='<a class="time" href="javascript:;">';
+				if(chatlist[i].lastMsg!=null){
+					chatlist_html += chatIn.format(chatlist[i].lastMsg.sendTime);
+				}
+				chatlist_html +='</a>';
+				if(chatlist[i].chatType=="task"){//项目
+					chatlist_html +='<a class="goto" href="/bounties/detail-'+chatlist[i].id+'">';
+				}else if(chatlist[i].chatType=="team"){//团队
+					chatlist_html +='<a class="goto" href="/team/'+chatlist[i].chatName+'">';
+				}
+				chatlist_html +='<img src="/static/web4.0/img/chat/moveon.png"/>';
+				chatlist_html +='</a>';
+				/*if(!(chatlist[i].chatType == "task" || chatlist[i].chatType == "team")){
+					chatlist_html +='<a class="close" href="javascript:;">';
+					chatlist_html +='<img src="/static/web4.0/img/chat/close.png"/>';
+					chatlist_html +='</a>';
+				}*/
+				chatlist_html +='</span>'+
+								'</p>'+
+								'<p class ="chat-develop-name">';
+				if(chatlist[i].lastMsg!=null){
+					if(chatlist[i].lastMsg.img){//如果最后一条消息是图片
+						chatlist_html +='<span class="action-detail">'+chatlist[i].lastMsg.sendName+'：[图片]</span>';
+					}else{
+						chatlist_html +='<span class="action-detail">'+chatlist[i].lastMsg.sendName+'：'+chatlist[i].lastMsg.content+'</span>';
+					}
+					chatlist_html +='<span class="msg-ntips">';
+					if(chatlist[i].unread >0){
+						var unread_numb = chatlist[i].unread;
+						if(unread_numb>999){
+							unread_numb = 999
+						}
+						chatlist_html +='<b class="msg-tips">'+unread_numb+'</b>';
+					};
+				};
+				chatlist_html +='</span>'+
+								'</p>'+
+								'</div>'+
+								'</li>';
+				if(chatlist[i].chatType=="team"){
+					chatTeam_html += chatlist_html
+				}else{
+					chatTask_html += chatlist_html
+				}
+			}
+			if (chatTeam_html != "" || chatTask_html != ""){
+				$(".noGroupTip").empty();
+			}
+			$(".actions-list-group").html(chatTeam_html);
+			$(".actions-list-project").html(chatTask_html);
+			$(".msg-much").text(unRead);
+		},
+		//初始化ID
+		clientSend : function(_this){
+
+			var data    =   {
+					chatToken :   chat_token,
+	                data  :   {
+		                userId    :   chat_userId,
+		                chatId    :   _this.attr("id")
+		            },
+	            	chatStatus:   chatStatus.getChatMsg
+	        };
+	        chatIn.chat_sct.send(JSON.stringify(data));
+	    },
+		clientSendMsg : function(msgText,chatId,ajax_pic){
+				var time = Date.parse( new Date());
+		        data    = {
+		            chatToken :   chat_token,
+		            data      :   {
+		                chatId    :   chatId,//会话id
+		                content   :   msgText,//内容
+		                sendId    :   chat_userId,//发送人id
+		                sendTime  :   time,//发送时间
+		                img       :   ajax_pic//发送图片
+		            },
+		            chatStatus:   chatStatus.sendGroupMsg
+		        };
+		        chatIn.chat_sct.send(JSON.stringify(data));
+		},
+		singleSendMsg : function(msgText,chatId,ajax_pic){
+				var time = Date.parse( new Date());
+		        data    = {
+		            chatToken :   chat_token,
+		            data      :   {
+		                chatId    :   chatId,//会话id
+		                content   :   msgText,//内容
+		                sendId    :   chat_userId,//发送人id
+		                sendTime  :   time,//发送时间
+		            },
+		            chatStatus:   chatStatus.sendSingleMsg
+		        };
+		        chatIn.chat_sct.send(JSON.stringify(data));
+		},
+		getHistoryMsg:function(obj){
+			if(obj.data==-1){
+				//没有消息
+			}else{
+				//加载历史消息业务
+				var chatLog=obj.data;
+				var chatLogsrhtml = "";
+				for(var i=0;i<chatLog.length;i++){
+					if(chatLog[i].content=="" && chatLog[i].img==null){
+						continue //退出本次打印 继续下次打印
+					}
+					if(chatLog[i].isMe){
+						chatLogsrhtml += '<li>'+
+						 '<div class="msg-sender">'+
+						 '<div class="msg-detail">'+
+						 '<div class="msg-body">'+ chatLog[i].content.replace('"','');
+						if(chatLog[i].img!=null){
+							if(chatLog[i].img.length>0){
+								chatLogsrhtml += "<br/>"
+								for(var j = 0;j<chatLog[i].img.length;j++){
+									chatLogsrhtml += '<img src="'+chatLog[i].img[j]+'" />'
+								}
+							}
+						}
+						chatLogsrhtml += '</div>'+
+									 '<div class="msg-time">'+
+									 '<span class="msg-time-time">'+chatIn.format(chatLog[i].sendTime)+'</span>'+
+									 '</div>'+
+									 '</div>'+
+									 '</div>'+
+									 '</li>';
+					}else{
+						chatLogsrhtml += '<li>'+
+						 '<div class="msg-face">'+
+						 '<img src="'+chatLog[i].pic+'" />'+
+						 '</div>'+
+						 '<div class="msg-detail">'+
+						  '<div class="msg-body">'+ chatLog[i].content +"<br/>";
+						if(chatLog[i].img!=null){
+							if(chatLog[i].img.length>0){
+								for(var j = 0;j<chatLog[i].img.length;j++){
+									chatLogsrhtml += '<img src="'+chatLog[i].img[j]+'" />'
+								}
+							}
+						}
+						chatLogsrhtml += '</div>';
+						chatLogsrhtml += '<div class="msg-time">';
+						if(chatLog[i].userType==3){//管理员或者技术客服
+							chatLogsrhtml += '<span class="msg-time-name icon-v1">'+chatLog[i].sendName+'</span>';
+						}else if(chatLog[i].userType==1){
+							chatLogsrhtml += '<span class="msg-time-name">'+chatLog[i].sendName+'</span>';
+						}
+						chatLogsrhtml += '<span class="msg-time-time">'+chatIn.format(chatLog[i].sendTime)+'</span>'+
+						 '</div>'+
+						 '</div>'+
+						 '</li>';
+					};
+
+				}
+
+				$(".chat-logsr").html(chatLogsrhtml);
+			};
+			//防止载入数据过多滚动条不能到最底部
+			setTimeout(function(){
+				chatIn.LscrollTop()
+			},100)
+		},
+		chatNewMsg : function(obj,id,name){
+			$(".actions-list").find("#"+id+"").find(".time").text(chatIn.format(obj.data.sendTime))//收到消息更新时间
+			if($(".actions-list").find("#"+id+"").has(".action-detail").length){//判断左侧聊天列表有没有内容
+				if(obj.data.img != null){//如果有图片
+					var html = name+'：[图片]'
+				}else{
+					var html = name+'：'+obj.data.content
+				}
+				$(".actions-list").find("#"+id+"").find('.action-detail').html(html)
+			}else{//没有则创建
+				$(".actions-list").find("#"+id+"").find(".chat-develop-name").prepend('<span class="action-detail">'+name+'：'+obj.data.content+'</span><span class="msg-ntips"></span>');
+			}
+			if($('.mychat-table').is(":hidden")){//判断聊天窗口是否被隐藏
+				chatIn.msg_detail += 1;
+				$(".msg-much").text(chatIn.msg_detail);
+			};
+			var msg_muchs = $(".actions-list").find("#"+id+"").find(".msg-ntips").text();
+			if(msg_muchs == ""){//判断聊天列表 是否被打开
+				if($(".actions-list").find("#"+id+"").hasClass("had-nomuch")){
+
+				}else{
+					var html = '<b class="msg-tips ">1</b>';
+					$(".actions-list").find("#"+id+"").find(".msg-ntips").html(html);
+				}
+			}else{
+				var msgTips = $(".actions-list").find("#"+id+"").find(".msg-tips").text();
+				msgTips++
+				$(".actions-list").find("#"+id+"").find(".msg-tips").text(msgTips)
+			}
+			//如果会话被打开 直接加载聊天信息到聊天窗口
+			if(id==$(".chat-logsr").attr("chatId")){
+				var chatSinglehtml = "";
+				var chatTimerhtml = "";
+				var chatImghtml = "";//图片加载
+				if(obj.data.img == null && obj.data.content == ""){//图片和内容都为空 返回
+					return
+				}
+				chatSinglehtml += '<li>'+
+									'<div class="msg-face">'+
+									'<img src="'+obj.data.pic+'" />'+
+									'</div>'+
+									'<div class="msg-detail">'+
+									'<div class="msg-body">';
+				if(obj.data.content!=""){//如果有内容
+					chatSinglehtml += obj.data.content +"<br/>";
+				}
+				if(obj.data.img!=null && obj.data.img.length>0){//如果有图片
+					for(var i=0;i<obj.data.img.length;i++){
+						chatSinglehtml += '<img src="'+obj.data.img[i]+'" />';
+					}
+				}
+				chatSinglehtml += '</div>'+
+					 				'<div class="msg-time">';
+				if(obj.data.userType==3){
+					chatSinglehtml += '<span class="msg-time-name icon-v1">'+name+'</span>';
+				}else if(obj.data.userType==1){
+					chatSinglehtml += '<span class="msg-time-name">'+name+'</span>';
+				}
+				chatSinglehtml += '<span class="msg-time-time">'+chatIn.format(obj.data.sendTime)+'</span>'+
+									'</div>'+
+									'</div>'+
+								'</li>';
+				$(".chat-logsr").append(chatSinglehtml);
+				$(".chat-logsr").append(chatImghtml);
+			}
+			setTimeout(function(){
+				chatIn.LscrollTop();
+			},100)
+			//接收消息时消息列表进行排序
+			var msgType = id.split("_");
+ 			if(msgType[0]=="task"){
+ 				var cloned = $(".actions-list").find("#"+id+"").clone();
+ 				$(".actions-list").find("#"+id+"").remove();
+ 				$(".actions-list-project").prepend(cloned);
+ 			}
+		},
+		LscrollTop : function(){
+			var $srcollTop=$(".chat-log ul")
+			$(".chat-log").scrollTop($srcollTop.get(0).clientHeight)
+		},
+		add0 : function(m){return m<10?'0'+m:m },
+		format : function(timer){
+		//时间戳是整数，否则要parseInt转换
+			var time = new Date(timer);
+			var y = time.getFullYear();
+			var m = time.getMonth()+1;
+			var d = time.getDate();
+			var h = time.getHours();
+			var mm = time.getMinutes();
+			var s = time.getSeconds();
+			return chatIn.add0(m)+'-'+chatIn.add0(d)+' '+chatIn.add0(h)+':'+chatIn.add0(mm);
+		},
+		MsgChange : function(chatId,msgText,ajax_pic){
+			var sen_html = "";
+			if($("#"+chatId+" .chat-develop-name").html() == ""){//无消息 无未读数
+				if(ajax_pic.length>0 && msgText==""){//发送内容有图片且没有文字内容
+					sen_html += '<span class="action-detail">'+[图片]+'</span>'
+				}else{//有图 切有文字内容 或者无图有文字内容
+					sen_html += '<span class="action-detail">'+msgText+'</span>'
+				}
+				$("#"+chatId+" .chat-develop-name").html(sen_html);
+			}else{//有消息无未读数
+				if(ajax_pic.length>0 && msgText==""){
+					$("#"+chatId+" .action-detail").text("[图片]");
+				}else {
+					$("#"+chatId+" .action-detail").text(msgText);
+				}
+
+			}
+			var timestamp = Date.parse(new Date())
+			var nowTimer = chatIn.format(timestamp);
+			$("#"+chatId+" .time").text(nowTimer);
+			if($(".send-msg").attr("chatId")){
+				chatMsg.Gsend(nowTimer)
+			}
+		},
+		empty : function(eleID){//清空
+			eleID.empty();
+		},
+		//轮询
+		polling : function(){
+
+			chatIn.getMsgTimer = setInterval(function(){
+				poll = {
+					chatToken : chat_token,
+					data : {
+						userId : chat_userId
+					},
+					poll : chatIn.poll_stroag,
+					chatStatus : chatStatus.poll
+				};
+					var poll_json=JSON.stringify(poll);
+				/*if(!chatIn.chat_sct){
+					if(chatIn.poll_num >= 3){
+						console.log(chatIn.poll_num);
+						clearTimeout(getMsgTimer);
+						chatIn.polling = null ;
+					}
+					chatIn.poll_num ++ ;
+					chatIn.chat_sct = new ReconnectingWebSocket('wss://chat.vulbox.com');
+				}else{
+					chatIn.poll_num = 0 ;
+				}*/
+				if(chatIn.poll_stroag!=null){//服务端返回一个poll值，如果有就继续发送数据，如果没有则走renconnect.js 重新实例化websocket连接服务器；
+					chatIn.chat_sct.send(poll_json);
+				};
+			},5000)
+		},
+		//发送消息聊天列表重新排序
+		leftReset : function(){
+			var cloned = $(".actions-list").find(".had-nomuch").clone();
+			$(".actions-list").find(".had-nomuch").remove();
+ 			$(".actions-list-project").prepend(cloned);
+		}
+		//收到新的私聊消息或者加入新的群聊项目 创建会话列表
+		/*NewSingleMsg : function(obj){
+			var NewSingMsg = obj.data;
+			var html = "";
+			console.log(obj.data.chatType)
+		},*/
+		//新加入项目 动态添加到聊天列表
+		/*CreatNewMsg : function(){
+			if(!$(".actions-list").find("#"+NewSingMsg.sendId+"")){
+			    html += '<li id = "'+NewSingMsg.sendId+'">';
+				html += '<i class="friend-pic"><img src="'+NewSingMsg.pic+'"/></i>';
+				html += '<div class="friend-name">';
+				html += '<p class="fast-develop">';
+				html += '<span class="develop-name">'+NewSingMsg.sendName+'</span>';
+				html += '<span class="develop-detail">';
+				html += '<a class="time" href="javascript:;"></a>';
+				html += '<a class="goto" href="javascript:;">';
+				/*if(){
+					html += '<img src="/static/web4.0/img/chat/moveon.png"/>';
+				}判断是否是团队项目*/
+				/*html += '</a>';
+				html += '<a class="close" href="javascript:;">';
+				html += '<img src="/static/web4.0/img/chat/close.png"/>';
+				html += '</a>';
+				html += '</span>';
+				html += '</p>';
+				html += '<p class ="chat-develop-name"><span class="action-detail">'+obj.data.sendName+'：'+obj.data.content+'</span><span class="msg-ntips"><b class="msg-tips ">1</b></span></p>';
+				html += '</div>';
+				html += '</li>';
+				if(NewSingMsg.chatType){//如果是私聊
+					$(".actions-list-single").prepend(html)
+				}
+			}
+		}*/
+	};
+	//==================================================================================================
+	//点击发送按钮发送消息
+	$(".send-msg").click(function(){
+		var msgText = $("#sender-put").text();
+		var chatId = $(this).attr("chatId");
+		var reg = new RegExp("^[0-9]*$");
+		var siz=new Blob([msgText]).size;
+		if(msgText != "" || pic_json.ajax_pic.length != 0){
+			if(siz<=1024){
+				chatIn.MsgChange(chatId,msgText,pic_json.ajax_pic)
+				//断线重连
+				/*if (!chatIn.chat_sct || chatIn.chat_sct.readyState != 1) {
+				        chatIn.chatInit("chat.vulbox.com");
+				}*/
+				if(!reg.test(chatId)){  //群聊
+					chatIn.clientSendMsg(msgText,chatId,pic_json.ajax_pic);
+					pic_json.ajax_pic = [];
+				}else{  //私聊
+					chatIn.singleSendMsg(msgText,chatId,pic_json.ajax_pic);
+					pic_json.ajax_pic = [];
+			    }
+				chatIn.leftReset();
+			}else{
+				alert("您发送的字数过长！")
+			}
+		}
+	});
+	//回车发送消息
+	$("#sender-put").keydown(function(event){
+		var ev = ev || event ;
+		var msgText = $("#sender-put").text();
+		var chatId = $(".send-msg").attr("chatId");
+		var reg = new RegExp("^[0-9]*$")
+		var siz=new Blob([msgText]).size;
+		if(ev.keyCode == 13){
+			if(msgText != "" || pic_json.ajax_pic.length != 0){
+				if(siz<=1024){
+					chatIn.MsgChange(chatId,msgText,pic_json.ajax_pic);
+					ev.preventDefault();
+					//断线重连
+					/*if (!chatIn.chat_sct || chatIn.chat_sct.readyState != 1) {
+					        chatIn.chatInit("chat.vulbox.com");
+					}*/
+					if(!reg.test(chatId)){    //群聊
+			       		 chatIn.clientSendMsg(msgText,chatId,pic_json.ajax_pic);
+			       		 pic_json.ajax_pic = [];
+				    }else{  //私聊
+				    	chatIn.singleSendMsg(msgText,chatId,pic_json.ajax_pic);
+						pic_json.ajax_pic = [];
+				    };
+				    chatIn.leftReset();
+				}else{
+					alert("您发送的字数过长！")
+				}
+			}
+		};
+	});
+	//发送消息时间 以及聊天列表消息发生变化
+	//实例化websocket
+	chatIn.chatInit(chatIn.wsever);
+	//创建点击事件接收发送消息 请写在下面（注释：点击调用方法业务逻辑写在上方备注的下面）
+	//点击载入聊天消息
+	$(".actions-list ul").on("click","li",function(){
+		$(".chat-logsr").empty();
+		$(".sender-area").show();
+		$(".send-msg").show();
+		$(".pic-file").show();
+		$("#sender-put").focus();
+		$(".send-msg").attr("chatid",$(this).attr("id"));
+		$(".chat-logsr").attr("chatid",$(this).attr("id"));
+		var taskStatus = $(this).attr("taskstatus");
+		var endTime = parseInt($(this).attr("endtime"))+86400000*15;//项目结束十五天之后会话结束
+		var dataTime =Date.parse(new Date());
+		if(endTime<=dataTime){
+			$(".send-msg").attr("disabled","disabled");
+		}
+		if(taskStatus!=0 && dataTime>=endTime){
+			//项目已结束:屏蔽发送按钮
+		}
+		//断线重连
+		/*if (!chatIn.chat_sct || chatIn.chat_sct.readyState != 1) {
+		        chatIn.chatInit("chat.vulbox.com");
+		}*/
+		//载入消息
+		chatIn.clientSend($(this));
+	});
+	//进入项目页面阻止冒泡
+	$(".goto").click(function(event){
+		var ev = ev || event;
+		ev.stopPropagation();
+	});
+	//发起聊天获取私聊联系人
+	/*$(".actions-group .actions").click(function(){
+		createChat();
+		function createChat() {
+	        data    =   {
+	            "data" :   {
+	                "userId"    :   18947
+	            },
+	            "chatStatus":   chatStatus.createChat
+	        };
+	        chatIn.chat_sct.send(JSON.stringify(data));
+	    };
+	});*/
+	/*function newSingleChat($userId,$chatUserId) {
+	    data    =   {
+	        "data"  :   {
+	            "userId"    :   $userId,
+	            "chatId"    :   $chatUserId
+	        },
+	        "chatStatus":   chatStatus.newSingleChat
+	    };
+	    chatIn.chat_sct.send(JSON.stringify(data));
+	};*/
+	$(".chatSpread").click(function(){
+		chatIn.msg_detail = 0 ;
+	});
+	//发起聊天
+	/*$("#demo-list").on("click","a",function(){
+		$(".chat-person").fadeOut();
+		var picSrc = $(this).find("img").attr("src");
+		var IdSrc = $(this).parents("li").attr("id");
+		var perText = $(this).find(".name").text();
+		var reg = new RegExp("^[0-9]*$")
+		$(".develop-name").removeClass("blue");
+		$(".chat-logsr").attr("chatId",IdSrc)
+		var html = "";
+		    html += '<li id = "'+IdSrc+'">';
+			html += '<i class="friend-pic"><img src="'+picSrc+'"/></i>';
+			html += '<div class="friend-name">';
+			html += '<p class="fast-develop">';
+			html += '<span class="develop-name blue">'+perText+'</span>';
+			html += '<span class="develop-detail">';
+			html += '<a class="time" href="javascript:;"></a>';
+			html += '<a class="goto" href="javascript:;">';
+			/*if(){
+				html += '<img src="/static/web4.0/img/chat/moveon.png"/>';
+			}判断是否是团队项目*/
+			/*
+			html += '</a>';
+			html += '<a class="close" href="javascript:;">';
+			html += '<img src="/static/web4.0/img/chat/close.png"/>';
+			html += '</a>';
+			html += '</span>';
+			html += '</p>';
+			html += '<p class ="chat-develop-name"></p>';
+			html += '</div>';
+			html += '</li>';
+			$(".actions-list").find("#"+IdSrc+"").remove();
+			if(!reg.test(IdSrc)){
+	       		$(".actions-list .actions-list-group").prepend(html)
+		    }else{
+		    	$(".actions-list .actions-list-single").prepend(html)
+		    }
+			$(".chat-logsr").empty();
+			$(".send-msg").addClass("sendsingleMsg")
+			$(".send-msg").attr("chatId",IdSrc)
+			newSingleChat(18947,IdSrc)
+			chatIn.clientSend($(this).parent())
+	});*/
+	//实例化 聊天(注释：和websocket没有关系 不用管。)
+
+
+
+	try {
+        var chatMsg = new Gchat($(".mychat-table"),$(document));
+    } catch (e) {
+		console.error(e);
+    }
+
+})
+

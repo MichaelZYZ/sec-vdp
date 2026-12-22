@@ -1,0 +1,361 @@
+{
+  "steps": [
+    {
+      "k": "spawned",
+      "v": {
+        "pid": 70492,
+        "headless": false,
+        "devtools": true
+      }
+    },
+    {
+      "k": "cdp-version",
+      "v": {
+        "browser": "Edg/158.0.4370.61",
+        "ws": "ws://127.0.0.1:9333/devtools/browser/45257239-225b-42a7-beae"
+      }
+    },
+    {
+      "k": "targets",
+      "v": [
+        {
+          "type": "service_worker",
+          "url": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "title": "Service Worker chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "targetId": "C85409DBABCBEC50048BE1FB1C5357E3"
+        },
+        {
+          "type": "service_worker",
+          "url": "chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js",
+          "title": "Service Worker chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js",
+          "targetId": "51008F8A83D50502ECCA3C670E78877E"
+        },
+        {
+          "type": "service_worker",
+          "url": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "title": "Service Worker chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "targetId": "14CB5C9DD2C8E5358BC9CDA785D5FF5E"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_background_page.html",
+          "title": "Edge 反馈",
+          "targetId": "1007996AAB99759B0CCF796C0FD037E0"
+        },
+        {
+          "type": "other",
+          "url": "devtools://devtools/bundled/devtools_app.html?remoteBase=https://msedgedevtools.microsoft.com/serve_file/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/&targetType=t",
+          "title": "DevTools",
+          "targetId": "78EACF5859604FFAAF18156D7E7C3927"
+        },
+        {
+          "type": "page",
+          "url": "https://example.com/",
+          "title": "Example Domain",
+          "targetId": "5EC8CA5DC653F2D0BEA55D1C2C3E9F7D"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_background_page.html",
+          "title": "Media Internals Services Extension",
+          "targetId": "54F192B8870DD26E70199D051144E9BC"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_background_page.html",
+          "title": "WebRTC Internals Extension",
+          "targetId": "832BBFE6D7460E0F21FC2726C17119F2"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_background_page.html",
+          "title": "Microsoft Voices",
+          "targetId": "22DE530AB1BA7447767E19E06E004399"
+        }
+      ]
+    },
+    {
+      "k": "json-list",
+      "v": [
+        {
+          "type": "background_page",
+          "url": "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_background_page.html",
+          "title": "Microsoft Voices"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_background_page.html",
+          "title": "WebRTC Internals Extension"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_background_page.html",
+          "title": "Media Internals Services Extension"
+        },
+        {
+          "type": "background_page",
+          "url": "chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_background_page.html",
+          "title": "Edge 反馈"
+        },
+        {
+          "type": "page",
+          "url": "https://example.com/",
+          "title": "Example Domain"
+        },
+        {
+          "type": "other",
+          "url": "devtools://devtools/bundled/devtools_app.html?remoteBase=https://msedgedevtools.microsoft.com/serve_file/@933a6f1fcbadb6aa7d2048f66b7228145e",
+          "title": "DevTools"
+        },
+        {
+          "type": "service_worker",
+          "url": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "title": "Service Worker chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js"
+        },
+        {
+          "type": "service_worker",
+          "url": "chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js",
+          "title": "Service Worker chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js"
+        },
+        {
+          "type": "service_worker",
+          "url": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "title": "Service Worker chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js"
+        }
+      ]
+    },
+    {
+      "k": "real-requests",
+      "v": [
+        {
+          "url": "https://example.com/",
+          "status": 200,
+          "mime": "text/html",
+          "remoteIP": "104.20.23.154",
+          "headers": [
+            "age",
+            "allow",
+            "alt-svc",
+            "cf-cache-status",
+            "cf-ray",
+            "content-encoding",
+            "content-type",
+            "date",
+            "last-modified",
+            "priority",
+            "server",
+            "server-timing"
+          ]
+        },
+        {
+          "url": "https://example.com/s.js",
+          "status": 200,
+          "mime": "text/javascript",
+          "remoteIP": "104.20.23.154",
+          "headers": [
+            "content-encoding",
+            "cf-cache-status",
+            "etag",
+            "age",
+            "allow",
+            "cf-ray",
+            "alt-svc",
+            "server-timing",
+            "date",
+            "content-type",
+            "last-modified",
+            "server"
+          ]
+        },
+        {
+          "url": "https://example.com/",
+          "status": 200,
+          "mime": "text/html",
+          "remoteIP": "104.20.23.154",
+          "headers": [
+            "content-encoding",
+            "cf-cache-status",
+            "age",
+            "allow",
+            "cf-ray",
+            "alt-svc",
+            "server-timing",
+            "date",
+            "content-type",
+            "last-modified",
+            "server",
+            "priority"
+          ]
+        }
+      ]
+    },
+    {
+      "k": "page-dom",
+      "v": "Example Domain | https://example.com/"
+    },
+    {
+      "k": "devtools-target",
+      "v": {
+        "type": "other",
+        "url": "devtools://devtools/bundled/devtools_app.html?remoteBase=https://msedgedevtools.microsoft.com/serve_file/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/&targetType=t",
+        "title": "DevTools"
+      }
+    },
+    {
+      "k": "devtools-screenshot",
+      "v": {
+        "bytes": 69852,
+        "w": 1773,
+        "h": 888
+      }
+    },
+    {
+      "k": "devtools-dom-tabs",
+      "v": {
+        "count": 2,
+        "labels": [
+          "欢迎",
+          "welcome"
+        ]
+      }
+    },
+    {
+      "k": "devtools-network-click",
+      "v": "not-found"
+    },
+    {
+      "k": "devtools-network-screenshot",
+      "v": {
+        "bytes": 69852,
+        "w": 1773,
+        "h": 888
+      }
+    },
+    {
+      "k": "real-page-screenshot",
+      "v": {
+        "bytes": 46707,
+        "url": "https://example.com/"
+      }
+    }
+  ],
+  "targets": [
+    {
+      "type": "service_worker",
+      "url": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+      "title": "Service Worker chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+      "targetId": "C85409DBABCBEC50048BE1FB1C5357E3"
+    },
+    {
+      "type": "service_worker",
+      "url": "chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js",
+      "title": "Service Worker chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js",
+      "targetId": "51008F8A83D50502ECCA3C670E78877E"
+    },
+    {
+      "type": "service_worker",
+      "url": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+      "title": "Service Worker chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+      "targetId": "14CB5C9DD2C8E5358BC9CDA785D5FF5E"
+    },
+    {
+      "type": "background_page",
+      "url": "chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_background_page.html",
+      "title": "Edge 反馈",
+      "targetId": "1007996AAB99759B0CCF796C0FD037E0"
+    },
+    {
+      "type": "other",
+      "url": "devtools://devtools/bundled/devtools_app.html?remoteBase=https://msedgedevtools.microsoft.com/serve_file/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/&targetType=t",
+      "title": "DevTools",
+      "targetId": "78EACF5859604FFAAF18156D7E7C3927"
+    },
+    {
+      "type": "page",
+      "url": "https://example.com/",
+      "title": "Example Domain",
+      "targetId": "5EC8CA5DC653F2D0BEA55D1C2C3E9F7D"
+    },
+    {
+      "type": "background_page",
+      "url": "chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_background_page.html",
+      "title": "Media Internals Services Extension",
+      "targetId": "54F192B8870DD26E70199D051144E9BC"
+    },
+    {
+      "type": "background_page",
+      "url": "chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_background_page.html",
+      "title": "WebRTC Internals Extension",
+      "targetId": "832BBFE6D7460E0F21FC2726C17119F2"
+    },
+    {
+      "type": "background_page",
+      "url": "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_background_page.html",
+      "title": "Microsoft Voices",
+      "targetId": "22DE530AB1BA7447767E19E06E004399"
+    }
+  ],
+  "requests": [
+    {
+      "url": "https://example.com/",
+      "status": 200,
+      "mime": "text/html",
+      "remoteIP": "104.20.23.154",
+      "headers": [
+        "age",
+        "allow",
+        "alt-svc",
+        "cf-cache-status",
+        "cf-ray",
+        "content-encoding",
+        "content-type",
+        "date",
+        "last-modified",
+        "priority",
+        "server",
+        "server-timing"
+      ]
+    },
+    {
+      "url": "https://example.com/s.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "remoteIP": "104.20.23.154",
+      "headers": [
+        "content-encoding",
+        "cf-cache-status",
+        "etag",
+        "age",
+        "allow",
+        "cf-ray",
+        "alt-svc",
+        "server-timing",
+        "date",
+        "content-type",
+        "last-modified",
+        "server"
+      ]
+    },
+    {
+      "url": "https://example.com/",
+      "status": 200,
+      "mime": "text/html",
+      "remoteIP": "104.20.23.154",
+      "headers": [
+        "content-encoding",
+        "cf-cache-status",
+        "age",
+        "allow",
+        "cf-ray",
+        "alt-svc",
+        "server-timing",
+        "date",
+        "content-type",
+        "last-modified",
+        "server",
+        "priority"
+      ]
+    }
+  ],
+  "errors": []
+}
